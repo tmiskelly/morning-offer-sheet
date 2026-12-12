@@ -1,6 +1,6 @@
 # Submission notes
 
-Draft answers for the submission form, and a script for the demo video. Fill in the video link once it is uploaded.
+The answers given on the submission form, and the narration for the demo video.
 
 ## Form answers
 
@@ -36,7 +36,7 @@ Faked or assumed: all data is invented by MCFB. 16 of 55 date rules are my readi
 
 ## Demo video
 
-The finished video is `Days Left - Morning Offer Sheet demo.mp4`: 1 minute 57 seconds, captioned, with a synthetic male narrator. This is the narration, scene by scene.
+The video is at https://www.youtube.com/watch?v=JcSPjoamF9Q. It runs 1 minute 57 seconds, with captions and a synthetic male narrator. This is the narration, scene by scene.
 
 | Scene | Narration |
 |---|---|
