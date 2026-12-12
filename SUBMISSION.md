@@ -14,7 +14,7 @@ Draft answers for the submission form, and a script for the demo video. Fill in 
 
 **Live link:** https://claude.ai/artifact/52fThBwVDoSAt4QVPuBea2
 
-**Demo video link:** [video link]
+**Demo video link:** https://www.youtube.com/watch?v=JcSPjoamF9Q
 
 **What it does: the problem, and how Claude powers your solution**
 
