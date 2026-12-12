@@ -4,7 +4,7 @@
 **Problem:** Near-date food
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 **Try it live:** https://claude.ai/artifact/52fThBwVDoSAt4QVPuBea2
-**Demo video:** [video link]
+**Demo video:** https://www.youtube.com/watch?v=JcSPjoamF9Q
 
 ## In one line
 
