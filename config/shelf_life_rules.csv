@@ -1,0 +1,56 @@
+item_code,guide_line,grace_days_past_label,days_from_pickup_retail,freeze_adds_days,status,note
+B3001,Bread & Baked Goods: 3 months if frozen,0,,90,guide,Confirmed by MCFB staff on Dec 12 2026: no extension unless frozen. Only whole pallets are frozen.
+B3005,Bread & Baked Goods: 3 months if frozen,0,,90,guide,Confirmed by MCFB staff on Dec 12 2026: no extension unless frozen. Only whole pallets are frozen.
+B3010,Bread & Baked Goods: 3 months if frozen,0,,90,guide,Confirmed by MCFB staff on Dec 12 2026: no extension unless frozen. Only whole pallets are frozen.
+V8001,Water: 2 years,730,,,guide,
+V8005,Drinks (not water): 6 months,180,,,guide,
+D2001,Milk: 3 months if frozen,0,,90,guide,Confirmed by MCFB staff on Dec 12 2026: no extension unless frozen. Only whole pallets are frozen.
+D2002,Milk: 3 months if frozen,0,,90,guide,Confirmed by MCFB staff on Dec 12 2026: no extension unless frozen. Only whole pallets are frozen.
+D2010,Refrigerated dairy: 2 weeks; 3 months if frozen,14,,90,guide,
+D2014,Refrigerated dairy: 2 weeks; 3 months if frozen,14,,90,guide,
+D2020,Raw shell eggs: 7 days from pickup (retail),0,7,,confirm,These are purchased with a label. Guide has no past-label rule for eggs.
+D2031,Refrigerated dairy: 2 weeks; 3 months if frozen,14,,90,guide,
+L4001,Non-frozen prepared food: 3 days max from pickup,0,2,,guide,Pickup day counted as Day 1 so last day is pickup + 2. Earlier of this and the label.
+L4005,Non-frozen prepared food: 3 days max from pickup,0,2,,guide,Pickup day counted as Day 1 so last day is pickup + 2. Earlier of this and the label.
+G7001,"Dried beans, rice & pasta: 2 years",730,,,guide,
+G7002,"Dried beans, rice & pasta: 2 years",730,,,guide,
+G7005,"Dried beans, rice & pasta: 2 years",730,,,guide,
+G7006,Non-perishable canned items: 5 years,1825,,,guide,
+G7010,"Dried beans, rice & pasta: 2 years",730,,,guide,
+G7011,"Dried beans, rice & pasta: 2 years",730,,,guide,
+G7020,Peanut butter: 2 years,730,,,guide,
+G7030,Cereals & breakfast items: 1 year,365,,,guide,
+G7035,Cereals & breakfast items: 1 year,365,,,guide,
+G7040,Non-perishable canned items: 5 years,1825,,,guide,
+G7041,Non-perishable canned items: 5 years,1825,,,guide,
+G7045,Non-perishable canned items: 5 years,1825,,,guide,
+G7050,"Ramen, soup & broths: 2 years",730,,,guide,
+G7055,Non-perishable canned items: 5 years,1825,,,guide,
+G7060,Mixed dry assortment: shortest dry grace used (6 months),180,,,confirm,Mixed pallet. Used the shortest shelf-stable grace on the guide.
+G7061,Mixed dry assortment: shortest dry grace used (6 months),180,,,confirm,Mixed pallet. Used the shortest shelf-stable grace on the guide.
+G7070,"Dried beans, rice & pasta: 2 years",730,,,confirm,Boxed mac & cheese treated as pasta.
+G7080,Not on the guide,0,,,confirm,Flour is not listed. No grace applied.
+G7090,Not on the guide,0,,,confirm,Cooking oil is not listed. No grace applied.
+Z6001,Frozen prepared food: 3 months from pickup (retail),,90,,confirm,Page 1 says frozen products get 1 year past label. Page 2 says 3 months from pickup. Used the stricter retail rule.
+Z6005,Frozen products: 1 year,365,,,guide,
+F5001,Frozen meat: 3 months from pickup (retail),,90,,confirm,Page 1 says frozen products get 1 year past label. Page 2 says 3 months from pickup. Used the stricter retail rule.
+F5010,Frozen products: 1 year,365,,,guide,
+F5012,Frozen products: 1 year,365,,,guide,
+F5020,Frozen products: 1 year,365,,,guide,
+F5030,Frozen products: 1 year,365,,,guide,
+F5040,Frozen products: 1 year,365,,,guide,
+N9001,No date,,,,n/a,Non-food.
+N9005,Baby products: no grace period,0,,,guide,No label dates in the sample.
+N9010,No date,,,,n/a,Non-food.
+M3000,Whole produce: within 7 days of pickup (retail),0,7,,guide,Counted from the donation date not the sort date.
+M5500,Whole produce: within 7 days of pickup (retail),0,7,,guide,
+P1104,Not on the guide (not retail rescue),0,,,confirm,Page 2 covers retail pickups only. Placeholder estimate kept.
+P1108,Not on the guide (not retail rescue),0,,,confirm,Page 2 covers retail pickups only. Placeholder estimate kept.
+P1120,Not on the guide (not retail rescue),0,,,confirm,Page 2 covers retail pickups only. Placeholder estimate kept.
+P1131,Not on the guide (not retail rescue),0,,,confirm,Page 2 covers retail pickups only. Placeholder estimate kept.
+P1140,Whole produce: within 7 days of pickup (retail),0,7,,guide,
+P1152,Cut produce: 48 hours from pickup (retail),0,2,,confirm,Bagged salad mix treated as cut produce.
+P1160,Not on the guide (not retail rescue),0,,,confirm,Page 2 covers retail pickups only. Placeholder estimate kept.
+P1171,Whole produce: within 7 days of pickup (retail),0,7,,guide,
+P1185,Not on the guide (not retail rescue),0,,,confirm,Page 2 covers retail pickups only. Placeholder estimate kept.
+U9900,Unsorted: label date only,0,,,confirm,Mixed and unsorted. Sort first.

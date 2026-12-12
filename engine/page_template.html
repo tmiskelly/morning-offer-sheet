@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning offer sheet</title>
+<meta name="claude:search" content="A morning work page for a food bank's sourcing staff. Drop in the warehouse exports and it ranks pallets of food that are close to their date and suggests partner agencies who can hand each one out in time. Staff approve the routine plan in one click, work through the offers that need a phone call, reassign when a partner says no, copy email drafts and print a warehouse pull sheet grouped by truck. Opens on invented sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a dock clipboard. Summary strip, then the day in the order trucks leave. Each trip is a ticket listing what to add to it. */
+:root{--paper:#f3f4f0;--card:#fff;--ink:#16201c;--ink2:#56635d;--line:#d8dcd4;--accent:#0f5c4e;--accent-soft:#e2efeb;--crit:#b3261e;--crit-soft:#fbe9e7;--warn:#8f5200;--warn-soft:#fbefd9;--ok:#1b6e3c;--ok-soft:#e3f2e7;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:light}
+:root[data-mode="dark"]{color-scheme:dark;--paper:#121614;--card:#1a201d;--ink:#eef1ec;--ink2:#a4afa8;--line:#2e3833;--accent:#63c7b1;--accent-soft:#173630;--crit:#ff8f80;--crit-soft:#3a1c18;--warn:#f0b35f;--warn-soft:#38290f;--ok:#74d391;--ok-soft:#16301f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,3vw)}
+.mono{font-family:var(--mono);font-size:.92em;white-space:nowrap}.nw{white-space:nowrap}.muted{color:var(--ink2)}.num{font-variant-numeric:tabular-nums}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-weight:600;border-radius:8px;padding:8px 14px;min-height:40px}
+.btn.solid{background:var(--accent);color:var(--card)}.btn.small{padding:4px 10px;min-height:32px;font-size:13.5px}.btn.quiet{border-color:var(--line);color:var(--ink2)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.plain{background:var(--paper);color:var(--ink2);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12.5px;color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--accent);color:#fff;padding:22px 0 18px}
+:root[data-mode="dark"] .top{background:#0c3b33}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(30px,5vw,44px);color:#fff}.top p{margin:4px 0 0;opacity:.92}
+.hright{display:flex;gap:10px;align-items:flex-start}
+.modesw{flex:none;display:inline-flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;overflow:hidden}
+.modesw button{display:grid;place-items:center;border:0;background:none;color:#fff;width:38px;height:36px;padding:0}
+.modesw button[aria-pressed="true"]{background:#fff;color:#0f5c4e}
+.modesw button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.modesw svg{width:17px;height:17px}
+.src{background:rgba(255,255,255,.16);border-radius:8px;padding:8px 12px;font-size:13.5px;max-width:46ch}
+.src button{margin-top:6px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600;border-radius:8px;padding:5px 12px;min-height:36px}
+@media(max-width:600px){.top{padding:12px 0}.top h1{font-size:26px}.top p{font-size:13.5px}#srcnote,#srcnote+br{display:none}.src{padding:0;background:none}.src button{margin:0}.hright{width:100%;justify-content:space-between;align-items:center}}
+.loader{background:var(--card);border-bottom:1px solid var(--line);padding:16px 0}
+.drop{border:2px dashed var(--accent);border-radius:12px;padding:18px;text-align:center;background:var(--accent-soft)}
+.drop.over{background:var(--ok-soft)}
+.files{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 16px}
+.files li{display:flex;gap:8px;align-items:baseline;font-size:14px}.files li .pill{flex:none}
+.loadbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.loadbar input[type=date]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--ink);min-height:40px}
+</style>
+<header class="top"><div class="wrap">
+  <div><h1>Morning offer sheet</h1><p id="when">Near-date food, in the order trucks leave, with partners who can use it in time</p></div>
+  <div class="hright"><div class="src"><span id="srcnote"><b>Sample data.</b> Every pallet, partner and order here is invented by MCFB for the Impact Lab.</span><br><button type="button" id="openloader" aria-expanded="false" aria-controls="loader">Use this morning's exports</button></div>
+  <div class="modesw" role="group" aria-label="Light or dark display" id="modesw">
+    <button type="button" data-mode="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M3 13l1.3-1.3M11.7 4.3L13 3"/></g></svg></button>
+    <button type="button" data-mode="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z" fill="currentColor"/></svg></button>
+  </div></div>
+</div></header>
+<section class="loader" id="loader" hidden><div class="wrap">
+  <div class="drop" id="drop"><b>Drop this morning's exports here</b>, or <label for="pick" style="text-decoration:underline;cursor:pointer">choose files</label>.<input type="file" id="pick" accept=".csv,text/csv" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+    <div class="muted" style="font-size:13.5px;margin-top:4px">CSV files. File names don't matter. The files stay in this browser. Nothing is uploaded.</div></div>
+  <ul class="files" id="filelist"></ul>
+  <div class="loadbar"><label for="todayin">List is for</label><input type="date" id="todayin"><button class="btn solid" type="button" id="build" disabled>Build the list</button><button class="btn quiet" type="button" id="backsample">Back to the sample morning</button><span class="muted" id="loadmsg" aria-live="polite"></span></div>
+</div></section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:16px 0 6px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;border-left:5px solid var(--line)}
+.tile b{display:block;font:700 27px/1.05 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile span{font-size:13px;color:var(--ink2)}.tile small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0 2px}.tile{padding:6px 8px;border-left-width:4px}.tile b{font-size:19px}.tile span{font-size:11.5px;line-height:1.25;display:block}.tile small{display:none}}
+.tile.crit{border-left-color:var(--crit)}.tile.ok{border-left-color:var(--ok)}.tile.warn{border-left-color:var(--warn)}.tile.acc{border-left-color:var(--accent)}
+</style>
+<div class="wrap"><section class="tiles" id="tiles" aria-label="Summary"></section></div>
+
+<style>
+.tabs{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:12px;align-items:center;padding-top:8px;padding-bottom:8px}
+.tablist{display:flex;gap:4px;overflow-x:auto;flex:1 1 0;min-width:0}
+
+.tab{flex:none;border:0;background:none;color:var(--ink2);font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--card)}.tab .n{font-variant-numeric:tabular-nums;opacity:.85}
+.panel{display:none;padding:16px 0 60px}.panel.on{display:block}
+.panel h2{font-size:26px;margin:6px 0 4px}.panel .lede{color:var(--ink2);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+@media(max-width:600px){.panel{padding-top:10px}.panel h2{font-size:22px}.panel .lede{display:none}}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap"><div class="tablist" role="tablist" id="tabs"></div></div></nav>
+
+<style>
+.routine{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.routine p{margin:0;flex:1 1 320px}.routine b{font-variant-numeric:tabular-nums}
+.alert{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;background:var(--crit-soft);border:1px solid var(--crit);border-radius:12px;padding:10px 16px;margin-bottom:10px}
+.note{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px;margin:-4px 0 14px;font-size:14px}.note p{margin:0;flex:1 1 320px}
+.alert p{margin:0;flex:1 1 320px}.alert .btn{border-color:var(--crit);color:var(--crit)}
+.wave{font:700 21px/1.1 var(--display);margin:22px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.wave small{font:400 13.5px var(--body);color:var(--ink2)}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.thead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:start}
+.rank{font:700 22px/1 var(--display);color:var(--ink2);padding-top:3px;min-width:2ch}
+.clock{font:700 24px/1 var(--display);color:var(--accent);padding-top:2px;min-width:3.4ch;font-variant-numeric:tabular-nums}
+.thead h3{font-size:21px}.thead .meta{font-size:13.5px;color:var(--ink2);margin-top:2px}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.offer.t{grid-template-columns:auto minmax(0,1fr) auto}
+.offer{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1.5fr) auto;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:start}
+.offer:last-of-type{border-bottom:0}
+input.tick{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--ink2);border-radius:5px;background:var(--card) center/14px 14px no-repeat;cursor:pointer}
+input.tick:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:root[data-mode="dark"] input.tick:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23121614' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.offer .who b{display:block}.offer .sub{font-size:13.5px;color:var(--ink2)}
+.offer .how{font-weight:600}.offer .why{font-size:13.5px;color:var(--ink2)}
+.offer.on{background:var(--accent-soft)}
+.act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.act input[type=number]{width:64px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:var(--ink);min-height:32px;text-align:right;font-variant-numeric:tabular-nums}
+.act .lb{font-size:13px;color:var(--ink2);min-width:7ch;font-variant-numeric:tabular-nums}
+.tfoot{padding:9px 14px;font-size:13.5px;color:var(--ink2);background:var(--paper);border-top:1px solid var(--line)}.tfoot b{color:var(--ink)}
+@media(pointer:coarse){.btn.small{min-height:40px;padding:6px 14px}input.tick{width:28px;height:28px;background-size:18px 18px}.act input[type=number]{min-height:40px;width:72px}.chip{min-height:40px}}
+@media(max-width:720px){.offer{grid-template-columns:auto minmax(0,1fr)}.offer .route,.offer .act{grid-column:2}.act{justify-content:flex-start}.thead{grid-template-columns:auto minmax(0,1fr)}.thead .right{grid-column:2}}
+</style>
+<main class="wrap">
+<section class="panel" id="p-plan">
+  <h2>Today's plan</h2>
+  <p class="lede">Approve the routine part in one click. Then work the rest in the order trucks leave. Every line is a suggestion until you tick it. Change the cases to approve a different amount. Skip a partner you know can't take it. Nothing is sent and nothing changes in Primarius.</p>
+  <div id="routine"></div>
+  <div class="bar" id="planbar"></div>
+  <div id="plan"></div>
+</section>
+
+<style>
+.mail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.mail h3{font-size:20px}.mail .subj{font-weight:600;margin:6px 0}
+.mail pre{white-space:pre-wrap;font:14px/1.5 var(--body);background:var(--paper);border-radius:8px;padding:12px;margin:8px 0;overflow-x:auto}
+.es{border-left:4px solid var(--accent);padding-left:12px;margin-top:10px}.eshead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.script{background:var(--warn-soft);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14.5px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.step{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:5px 12px;min-height:34px;font-size:13.5px}
+.step.done{background:var(--ok-soft);color:var(--ok);border-color:transparent;font-weight:600}
+</style>
+<section class="panel" id="p-emails">
+  <h2>Tell partners</h2>
+  <p class="lede">One draft per partner, built from the offers you approved, earliest truck first. Where a truck leaves this morning or the partner asks for a call, there is a call script too. Copy the email into your own mail and send it yourself. When this page is open in Claude, each draft also has a Spanish version. Track each offer like an order. If a partner says no, one click moves that food to the next best partner and writes the new draft.</p>
+  <div class="bar"><button class="btn" type="button" id="copylog">Copy today's log (CSV)</button><span class="muted" id="logmsg" aria-live="polite"></span></div>
+  <div id="emails"></div>
+</section>
+
+<style>
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sheet h3{font-size:19px;margin:16px 0 4px}.sheet h3:first-of-type{margin-top:8px}
+.sheet td.box{width:28px}.sheet td.box::before{content:"";display:block;width:16px;height:16px;border:1.5px solid var(--ink);border-radius:3px}
+.sheet tr.trip td{background:var(--paper);font-weight:600;border-top:2px solid var(--ink)}
+.sheethead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+@media print{
+  @page{size:letter;margin:9mm}
+  body{background:#fff;color:#000;font-size:9.5px;line-height:1.25}
+  .top,.loader,.tiles,.tabs,.panel:not(#p-sheet),.noprint{display:none!important}
+  #p-sheet{display:block!important;padding:0}.sheet{border:0;padding:0}
+  th,td{padding:2px 5px;border-color:#999}th{font-size:8.5px;color:#000}.sheet h3{font-size:12px;margin:8px 0 2px}.sheethead h2{font-size:16px!important}
+  .sheet td.box{width:18px}.sheet td.box::before{width:10px;height:10px;border-color:#000}.scroll{overflow:visible}.muted{color:#000}
+  .sheet tr.trip td{background:#eee;border-top:1.5px solid #000}
+}
+</style>
+<section class="panel" id="p-sheet">
+  <h2 class="noprint">Warehouse pull sheet</h2>
+  <p class="lede noprint">For warehouse leads, who work from paper. Grouped by truck in the order they leave, then by rack. It lists only the offers you approved. Section 3 is for the Transportation Supervisor: what the plan adds to each truck, and any new stop it asks for. "Copy adds" gives the order lines for whoever keys them into Primarius. Print it from your browser (Ctrl+P or Cmd+P) when you open this file directly.</p>
+  <div class="bar noprint"><button class="btn solid" id="printbtn" type="button">Print this sheet</button><button class="btn" id="copysheet" type="button">Copy as text</button><button class="btn" id="copyadds" type="button">Copy adds to key into Primarius (CSV)</button><span class="muted" id="sheetmsg" aria-live="polite"></span></div>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<section class="panel" id="p-freeze">
+  <h2>Freeze whole pallets</h2>
+  <p class="lede">MCFB's grace period guide gives bread, milk and refrigerated dairy three months if frozen. These pallets have five days or less. MCFB freezes whole pallets only. A pallet stops being whole once any case is on an open order or approved for a partner. Tick a whole pallet to freeze it: it leaves the plan, goes on the pull sheet and into today's log.</p>
+  <div class="scroll"><table id="freeze"></table></div>
+</section>
+
+<section class="panel" id="p-hold">
+  <h2>Hold and date checks</h2>
+  <p class="lede">Food safety calls stay with staff. This tab shows what the rules flag and where the dates need a second look.</p>
+  <h3 style="font-size:20px;margin:14px 0 4px">Past date under MCFB's rules</h3>
+  <p class="muted" id="holdnote" style="margin:0 0 6px"></p>
+  <div class="scroll"><table id="hold"></table></div>
+  <h3 style="font-size:20px;margin:22px 0 4px">At risk, but not in the plan</h3>
+  <p class="muted" style="margin:0 0 6px">These pallets have five days or less and no offer above, because there is nothing free to offer yet.</p>
+  <div class="scroll"><table id="outside"></table></div>
+  <h3 style="font-size:20px;margin:22px 0 4px">The date problem: sorted boxes</h3>
+  <p class="muted" style="margin:0 0 6px;max-width:70ch">Sorting resets a box's received date. The donation date is its true age. This sheet ranks by true age.</p>
+  <div class="scroll"><table id="dateprob"></table></div>
+  <h3 style="font-size:20px;margin:22px 0 4px">Rules that need a staff answer</h3>
+  <div class="scroll"><table id="confirm"></table></div>
+</section>
+
+<section class="panel" id="p-inbound">
+  <h2>Tonight's inbound: send it direct</h2>
+  <p class="lede">Prepared food has three days from pickup. Bringing it back to the dock tonight uses one of them. For each store on today's route, this is the nearest partner with a cooler who hands out food tomorrow or this evening. A forecast from one week of pickups, for staff to judge.</p>
+  <div class="scroll"><table id="inbound"></table></div>
+</section>
+</main>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+const BOOT = /*__BOOT__*/null;
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+if(!BOOT||typeof Engine==="undefined"){$("plan").innerHTML='<div class="empty">This page has no engine or data inside it. Build it with: node engine/cli.js</div>';return}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const pl=(n,w)=>n+" "+w+(n===1?"":"s");
+const title=Engine.titleCase, day=Engine.fmtDay;
+let RUN=null, pal={}, KEY="", state=null, cur="plan";
+const blank=()=>({approved:{},cases:{},declined:{},out:{},repl:{},steps:{},frozen:{},filter:"todo",view:"trip"});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const locks=()=>{const l={};Object.keys(state.approved).forEach(k=>l[k]=state.cases[k]||0);return{locked:l,declined:state.declined,out:state.out,frozen:state.frozen}};
+
+function start(files,today,isSample){
+  const inputs={};Object.keys(files).forEach(k=>inputs[k]=Engine.parseCSV(files[k]));
+  KEY="mcfb-morning-v2-"+today+"-"+inputs.inventory.length+"-"+(isSample?"s":"u");
+  state=blank();try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.approved)state=Object.assign(blank(),s)}catch(e){}
+  RUN=Engine.run(inputs,BOOT.config,today,locks());
+  pal={};RUN.pallets.forEach(p=>pal[p.pallet_id]=p);
+  prune();
+  $("when").textContent=RUN.today_label+". In the order trucks leave.";
+  $("srcnote").innerHTML=isSample?"<b>Sample data.</b> Every pallet, partner and order here is invented by MCFB for the Impact Lab.":"<b>Your exports.</b> Read in this browser only. Nothing was uploaded.";
+  renderAll();
+}
+function prune(){const live={};RUN.offers.forEach(o=>live[o.key]=1);Object.keys(state.approved).forEach(k=>{if(!live[k]){delete state.approved[k];delete state.cases[k];delete state.repl[k]}})}
+function realloc(){RUN.reallocate(locks());prune();save()}
+const isOn=o=>!!state.approved[o.key];
+const AT_RISK=["move_today","move_this_week","sort_first"];
+const approvedOn=p=>RUN.offers.filter(o=>o.pallet_id===p.pallet_id&&isOn(o)).reduce((t,o)=>t+o.cases,0);
+// Whole pallets only: nothing on an open order, nothing approved for a partner.
+const canFreezeNow=p=>p.freeze_whole&&AT_RISK.indexOf(p.action)>=0&&!p.frozen&&approvedOn(p)===0;
+const approved=()=>RUN.offers.filter(isOn);
+const todo=()=>RUN.offers.filter(o=>!isOn(o));
+function approve(o){state.approved[o.key]=1;state.cases[o.key]=o.cases}
+function renderAll(){tiles();tabs();plan();emails();sheet();freeze();hold();inbound()}
+function refresh(){tiles();tabs();plan();if(cur==="emails")emails();if(cur==="sheet")sheet();if(cur==="freeze")freeze()}
+
+function tiles(){
+  const S=RUN.summary,a=approved(),albs=a.reduce((t,o)=>t+o.lbs,0),td=todo();
+  const pct=S.free_lbs?Math.round(100*S.matched_lbs/S.free_lbs):0;
+  const fzNow=RUN.pallets.filter(canFreezeNow),fzDone=RUN.pallets.filter(p=>p.frozen);
+  $("tiles").innerHTML=[
+    ["crit",fmt(S.move_today_lbs)+" lb","Must move in 2 days",S.move_today_pallets+" pallets. "+fmt(S.at_risk_lbs)+" lb at risk in 5 days"],
+    ["acc",pct+"%","Has a suggested home",fmt(S.matched_lbs)+" of "+fmt(S.free_lbs)+" lb not yet promised"],
+    ["ok",fmt(albs)+" lb","Approved by you",a.length+" of "+S.offers+" offers"],
+    ["warn",td.length,"Offers still to decide",td.filter(o=>o.needs_call).length+" need a call, "+td.filter(o=>!o.planned_trip).length+" need a trip"],
+    ["warn",fmt(fzNow.reduce((t,p)=>t+p.lbs,0))+" lb","Can still be frozen whole",pl(fzNow.length,"pallet")+", adds 3 months"+(fzDone.length?". "+fzDone.length+" marked frozen":"")],
+    ["crit",fmt(S.hold_lbs)+" lb","Past date: hold",S.hold_pallets+" pallets for a staff call"]
+  ].map(t=>`<div class="tile ${t[0]}"><b>${t[1]}</b><span>${t[2]}</span><small>${t[3]}</small></div>`).join("");
+}
+const TABS=[["plan","1. Plan"],["emails","2. Tell partners"],["sheet","3. Pull sheet"],["freeze","Freeze"],["hold","Hold"],["inbound","Inbound"]];
+function tabs(){
+  const S=RUN.summary,counts={plan:todo().length+" to decide",sheet:approved().length,emails:Object.keys(byPartner()).length,freeze:RUN.pallets.filter(canFreezeNow).length,hold:S.hold_pallets,inbound:RUN.inbound.length};
+  $("tabs").innerHTML=TABS.map(t=>`<button class="tab" role="tab" type="button" id="tab-${t[0]}" aria-selected="${t[0]===cur}" data-tab="${t[0]}">${t[1]}${counts[t[0]]!==undefined?` <span class="n">(${counts[t[0]]})</span>`:""}</button>`).join("");
+  TABS.forEach(t=>$("p-"+t[0]).classList.toggle("on",t[0]===cur));
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;cur=b.dataset.tab;tabs();if(cur==="emails")emails();if(cur==="sheet")sheet();if(cur==="freeze")freeze();window.scrollTo(0,0)});
+
+function daysPill(p){
+  const d=p.days_left;
+  if(d<0)return`<span class="pill crit">${-d} days past</span>`;
+  return`<span class="pill ${d<=2?"crit":"warn"}">${d===0?"Last day today":d===1?"1 day left":d+" days left"}</span>`;
+}
+function flags(p){
+  const f=[];
+  if(!p.posted)f.push(["plain","Not on the portal"]);
+  if(p.basis==="placeholder estimate")f.push(["warn","Date is an estimate"]);
+  else if(p.rule_status==="confirm")f.push(["warn","Rule needs staff confirmation"]);
+  if(canFreezeNow(p))f.push(["ok","Can freeze whole: +"+p.freeze_adds_days+" days"]);
+  else if(p.can_freeze)f.push(["plain","No longer a whole pallet: cannot freeze"]);
+  if(p.cases_promised)f.push(["plain",p.cases_promised+" cases already on orders"]);
+  return f.map(x=>`<span class="pill ${x[0]}">${esc(x[1])}</span>`).join("");
+}
+function maxCases(o){const p=pal[o.pallet_id];let other=0;RUN.offers.forEach(x=>{if(x.pallet_id===o.pallet_id&&x.key!==o.key&&isOn(x))other+=x.cases});return Math.max(1,p.cases_free-other)}
+function row(o,mode){
+  const p=pal[o.pallet_id],on=isOn(o);
+  const tags=(o.needs_call?`<span class="pill warn">${esc(o.needs_call)}</span> `:"")+(state.repl[o.key]?`<span class="pill ok">Replaces ${esc(state.repl[o.key])}</span> `:"");
+  const main=mode==="trip"
+    ?`<span class="who"><b>${esc(title(p.item))} ${daysPill(p)} ${tags}</b><span class="sub"><span class="mono">${esc(p.pallet_id)}</span> at <span class="mono">${esc(p.location)}</span>. ${esc(p.storage)}. Hand out by ${day(p.distribute_by)}.</span></span>`
+    :`<span class="who"><b>${esc(o.partner_label)} <span class="muted" style="font-weight:400">${esc(o.partner_type)}, ${esc(o.partner_town)}</span></b>${tags}</span>
+      <span class="route"><span class="how">${esc(o.transport)}</span><br><span class="why">${esc(o.why.map(cap).join(". "))}.</span></span>`;
+  return`<div class="offer ${mode==="trip"?"t":""} ${on?"on":""}">
+    <input type="checkbox" class="tick" id="cb-${esc(o.key)}" data-approve="${esc(o.key)}" ${on?"checked":""} aria-label="Approve ${o.cases} cases ${esc(title(p.item))} for ${esc(o.partner_label)}">
+    ${main}
+    <span class="act"><input type="number" id="n-${esc(o.key)}" data-cases="${esc(o.key)}" value="${o.cases}" min="1" max="${maxCases(o)}" aria-label="Cases for ${esc(o.partner_label)}"><span class="lb">cases, ${fmt(o.lbs)} lb</span><button class="btn small quiet" type="button" data-no="${esc(o.key)}" title="${on?"The partner declined. Move this food to the next best partner.":"Don't offer this to this partner. Suggest the next best one."}">${on?"Said no":"Skip"}</button></span></div>`;
+}
+const WAVES=[["am","Leaves this morning","Decide these first."],["pm","Leaves this afternoon",""],["extra","Needs a trip arranged","No truck or pickup is planned. Someone has to agree to an extra trip."],["later","Later this week","Goes on an order the partner already placed."]];
+function tripHead(o){
+  if(o.ride_kind==="Mobile market truck")return["Mobile market truck","drop "+o.leave_time];
+  if(o.ride_kind==="Delivery")return["Delivery "+o.trip_key,(o.transport.split(", window ")[1]?"window "+o.transport.split(", window ")[1]:"")+(o.driver?", "+o.driver:"")];
+  if(o.ride_kind==="Pickup")return["Dock pickup "+o.trip_key,o.leave_time?"partner arrives "+o.leave_time:""];
+  return[o.transport,""];
+}
+const outside=()=>RUN.pallets.filter(p=>!p.rank&&!p.frozen&&(p.action==="sort_first"||p.action==="move_today"||p.action==="move_this_week")).sort((a,b)=>a.days_left-b.days_left);
+function inFilter(o){return state.filter==="all"||(state.filter==="todo"&&!isOn(o))||(state.filter==="ok"&&isOn(o))}
+function plan(){
+  const rt=RUN.offers.filter(o=>Engine.isRoutine(o)&&!isOn(o)),rl=rt.reduce((t,o)=>t+o.lbs,0);
+  const all=RUN.offers.filter(Engine.isRoutine).length;
+  const splitN=RUN.pallets.filter(p=>canFreezeNow(p)&&rt.some(o=>o.pallet_id===p.pallet_id)).length;
+  $("routine").innerHTML=rt.length
+    ?`<div class="routine"><p><b>${rt.length} offers, ${fmt(rl)} lb</b>, ride a truck or dock pickup that is already planned and need no phone call. Approve them together, then spend your time on the rest.${splitN?` <b>Freeze first if you want to:</b> this would split ${pl(splitN,"whole pallet")} that could be frozen instead. <a href="#" data-go="freeze" style="color:inherit;font-weight:600">See the Freeze tab</a>.`:""}</p><button class="btn solid" type="button" id="approveRoutine">Approve the routine plan</button></div>`
+    :`<div class="routine"><p><b>Routine plan approved.</b> ${all} offers that ride a planned trip are on the pull sheet. What's left below needs a call, a trip or a decision.</p></div>`;
+  const held=RUN.pallets.filter(p=>p.action==="hold"),heldLive=held.filter(p=>p.posted||p.cases_promised>0),heldCases=held.reduce((t,p)=>t+p.cases_promised,0);
+  if(heldLive.length)$("routine").insertAdjacentHTML("afterbegin",`<div class="alert"><p><b>Check before trucks load.</b> ${heldLive.length} pallets are past date under MCFB's rules and still on the portal${heldCases?`, with ${heldCases} cases on open orders`:""}. They are on hold here until staff decide.</p><button class="btn small" type="button" data-go="hold">Review held pallets</button></div>`);
+  const os=outside();
+  if(os.length)$("routine").insertAdjacentHTML("beforeend",`<div class="note"><p><b>${os.length} more at-risk pallets are not in this plan</b> (${fmt(os.reduce((t,p)=>t+p.lbs,0))} lb): ${os.filter(p=>p.action==="sort_first").length} are unsorted and ${os.filter(p=>p.action!=="sort_first").length} are fully promised to open orders.</p><button class="btn small quiet" type="button" data-go="hold">See them</button></div>`);
+  const nNo=Object.keys(state.declined).length;
+  $("planbar").innerHTML=
+    `<button class="chip" type="button" data-f="todo" aria-pressed="${state.filter==="todo"}">To decide (${todo().length})</button>`+
+    `<button class="chip" type="button" data-f="ok" aria-pressed="${state.filter==="ok"}">Approved (${approved().length})</button>`+
+    `<button class="chip" type="button" data-f="no" aria-pressed="${state.filter==="no"}">Said no or skipped (${nNo})</button>`+
+    `<button class="chip" type="button" data-f="all" aria-pressed="${state.filter==="all"}">All (${RUN.offers.length})</button><span class="sep"></span>`+
+    `<button class="chip" type="button" data-v="trip" aria-pressed="${state.view==="trip"}">By departure</button>`+
+    `<button class="chip" type="button" data-v="pallet" aria-pressed="${state.view==="pallet"}">By pallet</button><span class="sep"></span>`+
+    `<button class="btn small quiet" type="button" id="clear">Start over</button>`;
+  if(state.filter==="no"){
+    const ks=Object.keys(state.declined);
+    const outs=Object.keys(state.out).map(pid=>`<div class="offer"><span></span><span class="who"><b>${esc(state.out[pid])}</b><span class="sub">said no to today's whole offer</span></span><span class="route"><span class="why">Offered nothing more today.</span></span><span class="act"><button class="btn small" type="button" data-undoout="${esc(pid)}">Undo</button></span></div>`).join("");
+    $("plan").innerHTML=ks.length?`<div class="ticket">${outs}${ks.map(k=>{const d=state.declined[k];return`<div class="offer"><span></span><span class="who"><b>${esc(d.partner)}</b><span class="sub">${d.skip?"skipped by you for":"said no to"} ${d.cases} cases ${esc(title(d.item))} (<span class="mono">${esc(d.pallet_id)}</span>)</span></span><span class="route"><span class="why">Not offered this pallet again today.</span></span><span class="act"><button class="btn small" type="button" data-undo="${esc(k)}">Undo</button></span></div>`}).join("")}</div>`:'<div class="empty">Nobody has said no and nothing is skipped.</div>';
+    return;
+  }
+  const show=RUN.offers.filter(inFilter);
+  let html="";
+  if(state.view==="trip"){
+    WAVES.forEach(w=>{
+      const os=show.filter(o=>Engine.waveOf(o,RUN.today)===w[0]);
+      if(!os.length)return;
+      const trips={};os.forEach(o=>(trips[o.trip_key]=trips[o.trip_key]||[]).push(o));
+      const keys=Object.keys(trips).sort((a,b)=>{const x=trips[a][0],y=trips[b][0];return(x.leave_date||x.event_date).localeCompare(y.leave_date||y.event_date)||(x.leave_time||"").localeCompare(y.leave_time||"")||x.partner_label.localeCompare(y.partner_label)});
+      html+=`<h3 class="wave">${w[1]} <small>${keys.length} trip${keys.length===1?"":"s"}, ${fmt(os.reduce((t,o)=>t+o.lbs,0))} lb. ${w[2]}</small></h3>`;
+      keys.forEach(k=>{
+        const t=trips[k],o=t[0],h=tripHead(o),open=t.filter(x=>!isOn(x)).length;
+        const clock=w[0]==="later"?day(o.leave_date).split(" ")[0]:w[0]==="extra"?"by "+day(o.event_date).split(" ")[0]:(o.leave_time||"");
+        html+=`<article class="ticket"><div class="thead"><div class="clock">${esc(clock)}</div>
+          <div><h3>${esc(o.partner_label)} <span class="muted" style="font:400 14px var(--body)">${esc(o.partner_type)}, ${esc(o.partner_town)}</span></h3>
+          <div class="meta"><b style="color:var(--ink)">${esc(h[0])}</b>${h[1]?". "+esc(cap(h[1])):""}${w[0]==="later"?". "+day(o.leave_date):""}. Adds ${t.reduce((s,x)=>s+x.cases,0)} cases, ${fmt(t.reduce((s,x)=>s+x.lbs,0))} lb.</div>
+          <div class="meta">${esc(o.why.filter(x=>!/^(has a|drops straight|MCFB truck|already picking)/.test(x)).map(cap).join(". "))}.</div></div>
+          <div class="right">${open?`<button class="btn small" type="button" data-trip="${esc(k)}">Approve this trip</button>`:'<span class="pill ok">Approved</span>'}</div></div>
+          ${t.sort((a,b)=>pal[a.pallet_id].rank-pal[b.pallet_id].rank).map(x=>row(x,"trip")).join("")}</article>`;
+      });
+    });
+    if(state.filter!=="ok"){
+      const un=RUN.pallets.filter(p=>p.rank&&p.lbs_unplaced>0);
+      if(un.length)html+=`<h3 class="wave">No home yet <small>${un.length} pallets, ${fmt(un.reduce((t,p)=>t+p.lbs_unplaced,0))} lb. Your decision.</small>${un.some(p=>!p.can_freeze)?' <button class="btn small" type="button" data-go="emails">Draft the offer to Houston Food Bank</button>':""}</h3><div class="ticket">${un.map(p=>`<div class="offer"><span></span><span class="who"><b>${esc(title(p.item))} ${daysPill(p)}</b><span class="sub"><span class="mono">${esc(p.pallet_id)}</span> at <span class="mono">${esc(p.location)}</span>. ${p.cases_unplaced} cases, ${fmt(p.lbs_unplaced)} lb left over.</span></span><span class="route"><span class="how">Next step: ${esc(p.fallback)}</span></span><span></span></div>`).join("")}</div>`;
+    }
+  }else{
+    const byP={};show.forEach(o=>(byP[o.pallet_id]=byP[o.pallet_id]||[]).push(o));
+    const ps=RUN.pallets.filter(p=>p.rank&&(byP[p.pallet_id]||(state.filter!=="ok"&&p.lbs_unplaced>0))).sort((a,b)=>a.rank-b.rank);
+    html=ps.map(p=>{
+      const os=byP[p.pallet_id]||[];
+      let foot="";
+      if(p.lbs_unplaced>0)foot+=`<b>${p.cases_unplaced} cases (${fmt(p.lbs_unplaced)} lb) have no home yet.</b> Next step: ${esc(p.fallback)}. `;
+      if(p.backups&&p.backups.length)foot+=`If someone says no, next in line: ${esc(p.backups.join(", "))}.`;
+      return`<article class="ticket"><div class="thead"><div class="rank">${p.rank}</div>
+        <div><h3>${esc(title(p.item))}</h3><div class="meta"><span class="mono">${esc(p.pallet_id)}</span> at <span class="mono">${esc(p.location)}</span>. ${esc(p.storage)}. ${p.cases_free} cases free, about ${fmt(p.lbs_free)} lb.</div>
+        <div class="meta">Hand out by <b style="color:var(--ink)">${day(p.distribute_by)}</b>. Set by: ${esc(p.basis)}. ${esc(p.guide_line)}.</div><div class="flags">${flags(p)}</div></div>
+        <div class="right">${daysPill(p)}</div></div>${os.map(o=>row(o,"pallet")).join("")}${foot?`<div class="tfoot">${foot}</div>`:""}</article>`;
+    }).join("");
+  }
+  $("plan").innerHTML=html||`<div class="empty">${state.filter==="todo"?"Nothing left to decide. Go to Emails, then print the Warehouse sheet.":"Nothing in this group."}</div>`;
+}
+function sayNo(keys,wholePartner,auto){
+  const pallets={},before={};
+  if(wholePartner){const o=RUN.offers.find(x=>x.partner_id===wholePartner);if(o)state.out[wholePartner]=o.partner_label}
+  keys.forEach(k=>{const o=RUN.offers.find(x=>x.key===k);if(!o)return;pallets[o.pallet_id]=o.partner_label;
+    state.declined[k]={partner:o.partner_label,item:pal[o.pallet_id].item,cases:o.cases,pallet_id:o.pallet_id,skip:!auto};delete state.approved[k];delete state.cases[k];delete state.repl[k]});
+  RUN.offers.forEach(o=>{if(pallets[o.pallet_id])before[o.key]=1});
+  realloc();
+  // The click is the approval: whatever the declined partner was getting goes to the next in line.
+  // A skip only changes the suggestion. Staff still approve whoever comes next.
+  if(auto)RUN.offers.forEach(o=>{if(pallets[o.pallet_id]&&!before[o.key]){approve(o);state.repl[o.key]=pallets[o.pallet_id]}});
+  save();
+}
+$("p-plan").addEventListener("change",e=>{
+  const a=e.target.dataset.approve,c=e.target.dataset.cases;
+  if(a){const o=RUN.offers.find(x=>x.key===a);if(e.target.checked){approve(o);save()}else{delete state.approved[a];delete state.cases[a];delete state.repl[a];realloc()}refresh()}
+  if(c){const o=RUN.offers.find(x=>x.key===c);let n=Math.round(Number(e.target.value)||0);n=Math.max(1,Math.min(maxCases(o),n));state.approved[c]=1;state.cases[c]=n;realloc();refresh()}
+});
+$("p-plan").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.go){e.preventDefault();cur=t.dataset.go;tabs();if(cur==="freeze")freeze();if(cur==="emails"){emails();const sc=$("surplus");if(sc){sc.scrollIntoView();return}}window.scrollTo(0,0);return}
+  if(t.dataset.f){state.filter=t.dataset.f;save();plan();return}
+  if(t.dataset.v){state.view=t.dataset.v;save();plan();return}
+  if(t.id==="approveRoutine"){RUN.offers.forEach(o=>{if(Engine.isRoutine(o)&&!isOn(o))approve(o)});save();refresh();return}
+  if(t.dataset.trip){RUN.offers.forEach(o=>{if(o.trip_key===t.dataset.trip&&!isOn(o)&&inFilter(o))approve(o)});save();refresh();return}
+  if(t.dataset.no){sayNo([t.dataset.no],null,!!state.approved[t.dataset.no]);refresh();return}
+  if(t.dataset.undo){delete state.declined[t.dataset.undo];realloc();refresh();return}
+  if(t.dataset.undoout){const pid=t.dataset.undoout;delete state.out[pid];Object.keys(state.declined).forEach(k=>{if(k.split("|")[1]===pid)delete state.declined[k]});realloc();refresh();return}
+  if(t.id==="clear"){state=Object.assign(blank(),{view:state.view});realloc();refresh()}
+});
+
+function byPartner(){const g={};approved().forEach(o=>(g[o.partner_id]=g[o.partner_id]||[]).push(o));return g}
+const mailItems=items=>items.map(o=>{const p=pal[o.pallet_id];return{item:p.item,storage:p.storage,distribute_by:p.distribute_by,cases:o.cases,lbs:o.lbs,transport:o.transport,transport_partner:o.transport_partner,leave_date:o.leave_date,leave_time:o.leave_time}});
+function mailOf(items){const it=mailItems(items);return Engine.emailFor(items[0].partner_label,it,Engine.replyBy(it,RUN.today,RUN.reply_by))}
+const STEPS=["Draft","Sent","Partner said yes","Staged","Out the door"];
+/* Spanish drafts are written by Claude when this page is open as a Claude artifact. The page works without it. */
+let ASK=null;const ES={};
+if(window.claude&&typeof window.claude.use==="function"){window.claude.use("sample").then(s=>{if(typeof s==="function"){ASK=s;if(RUN)emails()}}).catch(()=>{})}
+function spanish(pid){
+  const items=byPartner()[pid];if(!items||!ASK)return;
+  const m=mailOf(items),src="Subject: "+m.subject+"\n\n"+m.body,slot=ES[pid]={src:src,text:"",busy:true,err:""};
+  const paint=()=>{const el=$("es-"+pid);if(el)el.textContent=slot.text||"Writing the Spanish draft...";const b=document.querySelector(`[data-es="${pid}"]`);if(b)b.disabled=slot.busy};
+  emails();
+  const ask="Translate this email from a food bank to a partner food pantry into clear, friendly Latin American Spanish, using usted. The reader is a volunteer on a phone. Keep every number, time, weight and order number exactly as written. Write dates in Spanish and keep the day number: 'Sat Dec 12' becomes 'sábado 12 de diciembre'. Keep 'Montgomery County Food Bank', 'MCFB', the partner's name and '[Your name]' unchanged. Use these terms. 'Reply YES' is 'Responda SÍ'. 'Hand out by' is the last day to give the food to families: 'Repartir a más tardar el'. 'Deli meals' are ready-made meals: 'comidas preparadas'. 'Cases' are 'cajas'. 'Dock pickup' is 'recogida en nuestro almacén'. 'Delivery' is 'entrega'. Return only the translation: the first line starts with 'Asunto:', then a blank line, then the body. No notes or explanations.\n\n"+src;
+  ASK(ask,{modelTier:"quick",onText:x=>{slot.text=x.text;paint()}}).then(r=>{slot.text=r.text;slot.busy=false;emails()}).catch(err=>{slot.busy=false;slot.text="";
+    slot.err=err&&err.code==="not_granted"?"Claude is not turned on for this page, so there is no Spanish draft.":err&&err.code==="rate_limited"?"Claude is busy. Try again in a minute.":"Could not get a Spanish draft. Try again.";emails()});
+}
+function emails(){
+  const g=byPartner(),ids=Object.keys(g).sort((a,b)=>{const x=g[a][0],y=g[b][0];return(Engine.waveOf(x,RUN.today)==="am"?0:1)-(Engine.waveOf(y,RUN.today)==="am"?0:1)||(x.leave_time||"99").localeCompare(y.leave_time||"99")||a.localeCompare(b)});
+  if(!ids.length){$("emails").innerHTML='<div class="empty">No offers approved yet. Approve the routine plan on the first tab and the drafts appear here.</div>'+surplusCard();return}
+  $("emails").innerHTML=ids.map(pid=>{
+    const items=g[pid],m=mailOf(items),at=state.steps[pid]||0,repl=items.some(o=>state.repl[o.key]);
+    const es=ES[pid],stale=es&&es.text&&es.src!=="Subject: "+m.subject+"\n\n"+m.body;
+    const needCall=items.some(o=>o.needs_call||(Engine.waveOf(o,RUN.today)==="am"&&o.ride_kind!=="Mobile market truck"));
+    return`<article class="mail"><h3>${esc(items[0].partner_label)} <span class="muted" style="font:400 14px var(--body)">${esc(items[0].partner_type)}, ${esc(items[0].partner_town)}. ${items.length} item${items.length>1?"s":""}, ${fmt(items.reduce((t,o)=>t+o.lbs,0))} lb</span> ${needCall?`<span class="pill warn">${items.some(o=>o.needs_call)?"Call first":"Leaves this morning: call"}</span>`:""} ${repl?'<span class="pill ok">Updated after a no</span>':""}</h3>
+      ${needCall?`<div class="script"><b>Call script.</b> ${esc(Engine.callScript(items[0].partner_label,mailItems(items)))}</div>`:""}
+      <div class="subj">Subject: ${esc(m.subject)}</div><pre>${esc(m.body)}</pre>
+      <div class="bar" style="margin:0"><button class="btn solid" type="button" data-copy="${pid}">Copy email</button>${ASK?`<button class="btn" type="button" data-es="${pid}" ${es&&es.busy?"disabled":""}>${es&&es.text?"Redo Spanish draft":"Spanish draft"}</button>`:""}<button class="btn quiet" type="button" data-nopartner="${pid}">Said no: offer to the next partner</button><span class="muted" id="msg-${pid}" aria-live="polite"></span></div>
+      ${es&&(es.busy||es.text)?`<div class="es"><div class="eshead"><b>Spanish draft, written by Claude.</b> ${stale?'<span class="pill warn">The English changed. Redo it.</span>':"Have a Spanish speaker read it before you send."} ${es.text&&!es.busy?`<button class="btn small" type="button" data-copyes="${pid}">Copy Spanish</button>`:""}</div><pre id="es-${pid}"></pre></div>`:""}${es&&es.err?`<p class="muted">${esc(es.err)}</p>`:""}
+      <div class="steps" style="margin-top:10px" role="group" aria-label="Offer status">${STEPS.map((s,i)=>`<button class="step ${i<=at?"done":""}" type="button" data-step="${pid}:${i}">${i<=at?"&#10003; ":""}${s}</button>`).join("")}</div></article>`;
+  }).join("")+surplusCard();
+  ids.forEach(pid=>{const el=$("es-"+pid);if(el&&ES[pid])el.textContent=ES[pid].text||"Writing the Spanish draft..."});
+}
+function surplusCard(){
+  const sp=Engine.surplusEmail(RUN.pallets,RUN.today);if(!sp)return"";
+  return`<article class="mail" id="surplus"><h3>Houston Food Bank and other food banks <span class="muted" style="font:400 14px var(--body)">What has no home yet: ${sp.pallets} item${sp.pallets>1?"s":""}, ${fmt(sp.lbs)} lb</span></h3>
+    <div class="subj">Subject: ${esc(sp.subject)}</div><pre>${esc(sp.body)}</pre>
+    <div class="bar" style="margin:0"><button class="btn solid" type="button" data-copysurplus="1">Copy email</button><span class="muted" id="msg-surplus" aria-live="polite"></span></div></article>`;
+}
+function copy(text,msgEl,okMsg){
+  const done=()=>{msgEl.textContent=okMsg||"Copied."};
+  const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){msgEl.textContent="Copy failed. Select the text and copy it by hand."}t.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+}
+$("p-emails").addEventListener("click",e=>{
+  const c=e.target.closest("[data-copy]");
+  if(c){const pid=c.dataset.copy,m=mailOf(byPartner()[pid]);copy("Subject: "+m.subject+"\n\n"+m.body,$("msg-"+pid));return}
+  if(e.target.dataset.es){spanish(e.target.dataset.es);return}
+  if(e.target.dataset.copyes){const pid=e.target.dataset.copyes;if(ES[pid]&&ES[pid].text)copy(ES[pid].text,$("msg-"+pid),"Spanish draft copied.");return}
+  if(e.target.dataset.copysurplus){const sp=Engine.surplusEmail(RUN.pallets,RUN.today);if(sp)copy("Subject: "+sp.subject+"\n\n"+sp.body,$("msg-surplus"));return}
+  const n=e.target.closest("[data-nopartner]");
+  if(n){const pid=n.dataset.nopartner;sayNo(byPartner()[pid].map(o=>o.key),pid,true);delete state.steps[pid];save();tiles();tabs();plan();emails();return}
+  const s=e.target.closest("[data-step]");
+  if(s){const[pid,i]=s.dataset.step.split(":");state.steps[pid]=+i;save();emails();return}
+  if(e.target.id==="copylog"){
+    const rows=RUN.offers.map(o=>{const p=pal[o.pallet_id];return[RUN.today,o.pallet_id,p.item,p.days_left,o.partner_id,o.partner_label,o.cases,o.lbs,isOn(o)?"approved":"suggested",isOn(o)?STEPS[state.steps[o.partner_id]||0]:"",o.transport]});
+    Object.keys(state.declined).forEach(k=>{const d=state.declined[k];rows.push([RUN.today,d.pallet_id,d.item,pal[d.pallet_id]?pal[d.pallet_id].days_left:"",k.split("|")[1],d.partner,d.cases,"","said no","",""])});
+    RUN.pallets.filter(p=>p.rank&&p.lbs_unplaced>0&&!state.frozen[p.pallet_id]).forEach(p=>rows.push([RUN.today,p.pallet_id,p.item,p.days_left,"","",p.cases_unplaced,p.lbs_unplaced,"no home yet","",p.fallback]));
+    const tk={};approved().forEach(o=>tk[o.pallet_id]=(tk[o.pallet_id]||0)+o.cases);
+    RUN.pallets.filter(p=>p.frozen).forEach(p=>rows.push([RUN.today,p.pallet_id,p.item,p.days_left,"","",p.cases_on_hand,p.lbs,"frozen whole","","Frozen today: +"+p.freeze_adds_days+" days"]));
+    RUN.pallets.filter(p=>p.action==="hold").forEach(p=>rows.push([RUN.today,p.pallet_id,p.item,p.days_left,"","",p.cases_on_hand,p.lbs,"held: past date","","Staff decision"]));
+    copy(Engine.toCSV(["date","pallet_id","item","days_left","partner_id","partner","cases","lbs","decision","status","how"],rows),$("logmsg"),"Log copied. Paste it into a spreadsheet to keep a daily record.");
+  }
+});
+
+function sheetData(){
+  const order={am:0,pm:1,extra:2,later:3};
+  const pulls=approved().map(o=>({o,p:pal[o.pallet_id],w:Engine.waveOf(o,RUN.today)})).sort((a,b)=>order[a.w]-order[b.w]||(a.o.leave_date||a.o.event_date).localeCompare(b.o.leave_date||b.o.event_date)||(a.o.leave_time||"").localeCompare(b.o.leave_time||"")||a.o.trip_key.localeCompare(b.o.trip_key)||a.p.location.localeCompare(b.p.location));
+  const taken={};approved().forEach(o=>taken[o.pallet_id]=(taken[o.pallet_id]||0)+o.cases);
+  const fz=RUN.pallets.filter(p=>p.frozen).sort((a,b)=>a.location.localeCompare(b.location));
+  const hold=RUN.pallets.filter(p=>p.action==="hold").sort((a,b)=>a.location.localeCompare(b.location));
+  return{pulls,fz,hold,taken};
+}
+function tripLine(o){const h=tripHead(o),w=Engine.waveOf(o,RUN.today);return(w==="later"?day(o.leave_date)+" ":"")+(o.leave_time?o.leave_time+"  ":"")+o.partner_label+"  |  "+h[0]+(h[1]?", "+h[1]:"")}
+function sheet(){
+  const d=sheetData();let rows="",last="";
+  const tmap={},tr=[];
+  d.pulls.forEach(x=>{const o=x.o,isNew=o.ride_kind==="Extra trip"&&/delivery stop/.test(o.transport);
+    if(!(o.ride_kind==="Delivery"||o.ride_kind==="Mobile market truck"||isNew))return;
+    let r=tmap[o.trip_key];if(!r){const h=tripHead(o),w=Engine.waveOf(o,RUN.today);
+      r=tmap[o.trip_key]={o:o,isNew:isNew,cases:0,lbs:0,pal:0,trip:isNew?o.transport:h[0]+(h[1]?", "+h[1].split(", Driver")[0]:""),when:isNew?"To arrange":(w==="later"?day(o.leave_date)+" ":"")+(o.leave_time||"")};tr.push(r)}
+    r.cases+=o.cases;r.lbs+=o.lbs;r.pal+=x.p.lbs?o.lbs/x.p.lbs:0});
+  d.pulls.forEach(x=>{if(x.o.trip_key!==last){last=x.o.trip_key;rows+=`<tr class="trip"><td colspan="6">${esc(tripLine(x.o))}</td></tr>`}
+    rows+=`<tr><td class="box"></td><td class="mono">${esc(x.p.location)}</td><td class="mono">${esc(x.p.pallet_id)}</td><td>${esc(title(x.p.item))}</td><td class="num"><b>${x.o.cases}</b></td><td class="nw">${day(x.p.distribute_by)}</td></tr>`});
+  $("sheet").innerHTML=`<div class="sheethead"><h2 style="font-size:24px">Warehouse pull sheet</h2><span>${esc(RUN.today_label)}. Built ${new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} with ${d.pulls.length} pulls. A later sheet replaces this one. Approved by: ____________</span></div>
+  <h3>1. Stage for partners, in the order trucks leave (${d.pulls.length} pulls, ${fmt(d.pulls.reduce((t,x)=>t+x.o.lbs,0))} lb)</h3>
+  ${d.pulls.length?`<div class="scroll"><table><tr><th></th><th>Rack</th><th>Pallet</th><th>Item</th><th>Cases</th><th>Hand out by</th></tr>${rows}</table></div>`:'<p class="muted">No offers approved yet.</p>'}
+  <h3>2. Move to the freezer today, whole pallets only (${pl(d.fz.length,"pallet")})</h3>
+  ${d.fz.length?`<div class="scroll"><table><tr><th></th><th>Rack</th><th>Pallet</th><th>Item</th><th>Cases</th><th>Lb</th></tr>${d.fz.map(p=>`<tr><td class="box"></td><td class="mono">${esc(p.location)}</td><td class="mono">${esc(p.pallet_id)}</td><td>${esc(title(p.item))}</td><td class="num">${p.cases_on_hand}</td><td class="num">${fmt(p.lbs)}</td></tr>`).join("")}</table></div>`:'<p class="muted">No pallet is marked for freezing. Staff mark them on the Freeze tab.</p>'}
+  <h3>3. For Transportation: load added to MCFB trucks (${tr.length} trips, ${fmt(tr.reduce((t,x)=>t+x.lbs,0))} lb)</h3>
+  ${tr.length?`<div class="scroll"><table><tr><th>Leaves</th><th>Trip</th><th>Partner</th><th>Driver</th><th>Added cases</th><th>Added lb</th><th>About pallets</th></tr>${tr.map(x=>`<tr><td class="nw">${esc(x.when)}</td><td>${esc(x.trip)}${x.isNew?' <b>NEW STOP</b>':""}</td><td>${esc(x.o.partner_label)}, ${esc(x.o.partner_town)}</td><td>${esc(x.o.driver||"")}</td><td class="num">${x.cases}</td><td class="num">${fmt(x.lbs)}</td><td class="num">${x.pal.toFixed(1)}</td></tr>`).join("")}</table></div>`:'<p class="muted">No approved offer rides an MCFB truck yet.</p>'}
+  <h3>4. Hold. Do not ship until staff decide (${d.hold.length} pallets)</h3>
+  ${d.hold.length?`<div class="scroll"><table><tr><th></th><th>Rack</th><th>Pallet</th><th>Item</th><th>Why</th></tr>${d.hold.map(p=>`<tr><td class="box"></td><td class="mono">${esc(p.location)}</td><td class="mono">${esc(p.pallet_id)}</td><td>${esc(title(p.item))}</td><td>${-p.days_left} days past date. ${esc(cap(p.basis))}</td></tr>`).join("")}</table></div>`:'<p class="muted">Nothing on hold.</p>'}`;
+}
+$("p-freeze").addEventListener("change",e=>{const id=e.target.dataset.frozen;if(!id)return;if(e.target.checked)state.frozen[id]=1;else delete state.frozen[id];realloc();tiles();tabs();plan();freeze()});
+$("printbtn").addEventListener("click",()=>{try{window.print()}catch(e){}$("sheetmsg").textContent="If nothing happens, open this file in your browser and press Ctrl+P or Cmd+P."});
+$("copyadds").addEventListener("click",()=>{
+  // Nothing writes to Primarius. This is the list for the person who keys the adds into each order.
+  const rows=approved().map(o=>{const p=pal[o.pallet_id];return[o.ride_kind==="Delivery"||o.ride_kind==="Pickup"?o.trip_key:"NEW ORDER NEEDED",o.partner_id,o.partner_label,p.item_code,p.item,p.pallet_id,o.cases,o.lbs,o.transport]}).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))||String(a[3]).localeCompare(String(b[3])));
+  copy(Engine.toCSV(["order_no","partner_id","partner","item_code","item","pallet_id","cases_to_add","lbs","how_it_leaves"],rows),$("sheetmsg"),rows.length+" order lines copied. Paste into a spreadsheet for whoever keys Primarius.");
+});
+$("copysheet").addEventListener("click",()=>{
+  const d=sheetData(),L=["WAREHOUSE PULL SHEET, "+RUN.today_label,"","1. STAGE FOR PARTNERS, IN THE ORDER TRUCKS LEAVE"];let last="";
+  d.pulls.forEach(x=>{if(x.o.trip_key!==last){last=x.o.trip_key;L.push("","== "+tripLine(x.o))}L.push(`[ ] ${x.p.location}  ${x.p.pallet_id}  ${title(x.p.item)}  ${x.o.cases} cases`)});
+  L.push("","2. MOVE TO THE FREEZER TODAY, WHOLE PALLETS ONLY");d.fz.forEach(p=>L.push(`[ ] ${p.location}  ${p.pallet_id}  ${title(p.item)}  whole pallet, ${p.cases_on_hand} cases`));
+  L.push("","4. HOLD, DO NOT SHIP");d.hold.forEach(p=>L.push(`[ ] ${p.location}  ${p.pallet_id}  ${title(p.item)}  ${-p.days_left} days past date`));
+  copy(L.join("\n"),$("sheetmsg"));
+});
+
+function freeze(){
+  const rows=RUN.pallets.filter(p=>p.can_freeze&&AT_RISK.indexOf(p.action)>=0).sort((a,b)=>(canFreezeNow(b)||b.frozen?1:0)-(canFreezeNow(a)||a.frozen?1:0)||a.days_left-b.days_left);
+  const why=p=>{const ap=approvedOn(p),os=RUN.offers.filter(o=>o.pallet_id===p.pallet_id);
+    if(p.frozen)return'<span class="pill ok">Marked frozen today</span> Adds '+p.freeze_adds_days+' days. It has left the plan.';
+    if(p.cases_promised>0)return p.cases_promised+' cases are already on open orders, so it is no longer a whole pallet.';
+    if(ap>0)return'You approved '+ap+' cases for partners, so it is no longer a whole pallet.';
+    return'<span class="pill ok">Whole pallet</span> '+(os.length?'The plan would offer '+os.reduce((t,o)=>t+o.cases,0)+' of its '+p.cases_on_hand+' cases to '+os.length+' partner'+(os.length>1?'s':'')+'. Freeze it instead if you would rather keep it.':'No partner can take it in time. Freezing saves it.')};
+  $("freeze").innerHTML=`<tr><th>Freeze</th><th>Pallet</th><th>Rack</th><th>Item</th><th>Days left</th><th>Cases</th><th>Lb</th><th>Can it be frozen?</th></tr>`+rows.map(p=>{const ok=canFreezeNow(p)||p.frozen;
+    return`<tr><td>${ok?`<input type="checkbox" class="tick" data-frozen="${esc(p.pallet_id)}" ${p.frozen?"checked":""} aria-label="Freeze the whole pallet of ${esc(title(p.item))} ${esc(p.pallet_id)}">`:'<span class="muted">No</span>'}</td><td class="mono">${esc(p.pallet_id)}</td><td class="mono">${esc(p.location)}</td><td>${esc(title(p.item))}</td><td>${daysPill(p)}</td><td class="num">${p.cases_on_hand}</td><td class="num">${fmt(p.lbs)}</td><td>${why(p)}</td></tr>`}).join("");
+}
+function hold(){
+  const h=RUN.pallets.filter(p=>p.action==="hold").sort((a,b)=>a.days_left-b.days_left);
+  const posted=h.filter(p=>p.posted).length,prom=h.reduce((t,p)=>t+p.cases_promised,0);
+  $("holdnote").textContent=`${posted} of these ${h.length} pallets are still posted on the portal, and ${prom} cases from them are on open orders.`;
+  $("hold").innerHTML=`<tr><th>Pallet</th><th>Rack</th><th>Item</th><th>Source</th><th>Past by</th><th>How the date was set</th><th>Lb</th><th>On portal</th><th>Cases on orders</th></tr>`+h.map(p=>`<tr><td class="mono">${esc(p.pallet_id)}</td><td class="mono">${esc(p.location)}</td><td>${esc(title(p.item))}</td><td>${esc(p.source)}</td><td>${daysPill(p)}</td><td>${esc(cap(p.basis))}. ${esc(p.guide_line)}</td><td class="num">${fmt(p.lbs)}</td><td>${p.posted?"Yes":"No"}</td><td class="num">${p.cases_promised}</td></tr>`).join("");
+  const os=outside();
+  $("outside").innerHTML=os.length?`<tr><th>Pallet</th><th>Rack</th><th>Item</th><th>Days left</th><th>Lb</th><th>Why it is not in the plan</th><th>What to check</th></tr>`+os.map(p=>`<tr><td class="mono">${esc(p.pallet_id)}</td><td class="mono">${esc(p.location)}</td><td>${esc(title(p.item))}</td><td>${daysPill(p)}</td><td class="num">${fmt(p.lbs)}</td><td>${p.action==="sort_first"?"Unsorted. It cannot be offered until it is sorted.":(p.cases_on_hand===1?"The whole pallet is already on an open order.":"All "+p.cases_on_hand+" cases are already on open orders.")}</td><td>${p.action==="sort_first"?"Sort it today, then run the list again.":"Confirm those orders leave by "+day(p.distribute_by)+"."}</td></tr>`).join(""):'<tr><td class="muted">Every at-risk pallet is in the plan.</td></tr>';
+  const gap=p=>Math.round((new Date(p.received_date)-new Date(p.donation_date))/864e5);
+  $("dateprob").innerHTML=`<tr><th>Pallet</th><th>Item</th><th>Donated (true age)</th><th>Received date on record</th><th>Looks newer by</th><th>Days left by true age</th></tr>`+RUN.date_problem.slice().sort((a,b)=>a.days_left-b.days_left).map(p=>`<tr><td class="mono">${esc(p.pallet_id)}</td><td>${esc(title(p.item))}</td><td class="nw">${day(p.donation_date)}</td><td class="nw">${day(p.received_date)}</td><td class="num">${gap(p)} days</td><td>${daysPill(p)}</td></tr>`).join("");
+  const seen={};RUN.pallets.filter(p=>p.rule_status==="confirm").forEach(p=>{const k=p.item;seen[k]=seen[k]||{item:p.item,line:p.guide_line,note:p.rule_note,n:0,lbs:0};seen[k].n++;seen[k].lbs+=p.lbs});
+  $("confirm").innerHTML=`<tr><th>Item</th><th>Rule used</th><th>Question for staff</th><th>Pallets at risk or held</th></tr>`+Object.values(seen).sort((a,b)=>b.lbs-a.lbs).map(r=>`<tr><td>${esc(title(r.item))}</td><td>${esc(r.line)}</td><td>${esc(r.note)}</td><td class="num">${r.n} (${fmt(r.lbs)} lb)</td></tr>`).join("");
+}
+function inbound(){
+  $("inbound").innerHTML=RUN.inbound.length?`<tr><th>Store</th><th>Store ZIP</th><th>Prepared food expected</th><th>Send direct to</th><th>Miles</th><th>They hand out</th><th>Households</th><th>Same-day</th></tr>`+RUN.inbound.map(r=>`<tr><td class="mono">${esc(r.store_id)}</td><td class="num">${esc(r.store_zip)}</td><td class="num"><b>${fmt(r.expected_deli_lbs)} lb</b></td><td>${esc(r.partner_label)}, ${esc(r.partner_town)}</td><td class="num">${r.miles}</td><td>${esc(r.distributes)}</td><td class="num">${r.households}</td><td>${r.same_day==="yes"?'<span class="pill ok">Yes</span>':r.same_day==="call first"?'<span class="pill warn">Call first</span>':'<span class="pill plain">Ask</span>'}</td></tr>`).join(""):'<tr><td class="muted">Load the delivery sheets and the store pickup log to see this forecast.</td></tr>';
+}
+
+/* Drop-in exports. Files are read in this browser and recognized by their columns. */
+let mine={},names={};
+function fileList(){
+  $("filelist").innerHTML=Object.keys(Engine.FILE_LABELS).map(k=>{const have=mine[k],req=Engine.REQUIRED.indexOf(k)>=0;
+    return`<li><span class="pill ${have?"ok":req?"crit":"plain"}">${have?"Loaded":req?"Needed":"Optional"}</span><span>${esc(Engine.FILE_LABELS[k])}${have?` <span class="muted">${esc(names[k])}, ${Engine.parseCSV(have).length} rows</span>`:""}</span></li>`}).join("");
+  const ready=Engine.REQUIRED.every(k=>mine[k]);$("build").disabled=!ready;
+  if(mine.inventory&&!$("todayin").value){const d=Engine.parseCSV(mine.inventory).map(r=>r.received_date).filter(Boolean).sort().pop();if(d)$("todayin").value=d}
+}
+function take(list){
+  const fs=Array.from(list||[]);let unknown=[];
+  Promise.all(fs.map(f=>f.text().then(t=>{const k=Engine.identify(t);if(k){mine[k]=t;names[k]=f.name}else unknown.push(f.name)}))).then(()=>{
+    fileList();$("loadmsg").textContent=unknown.length?"Not recognized: "+unknown.join(", ")+". Check that it is a CSV export with its header row.":"";
+  }).catch(()=>{$("loadmsg").textContent="Could not read a file. Export it again as CSV and retry."});
+}
+$("openloader").addEventListener("click",()=>{const L=$("loader");L.hidden=!L.hidden;$("openloader").setAttribute("aria-expanded",String(!L.hidden));fileList()});
+$("pick").addEventListener("change",e=>take(e.target.files));
+const dz=$("drop");
+["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>take(e.dataTransfer.files));
+$("build").addEventListener("click",()=>{
+  const t=$("todayin").value;if(!t){$("loadmsg").textContent="Pick the date this list is for.";return}
+  try{start(mine,t,false);cur="plan";tabs();$("loader").hidden=true;$("openloader").setAttribute("aria-expanded","false");window.scrollTo(0,0)}
+  catch(err){$("loadmsg").textContent="Could not build the list from these files: "+err.message+". Check the column names against the sample files."}
+});
+$("backsample").addEventListener("click",()=>{mine={};names={};$("todayin").value="";start(BOOT.files,BOOT.today,BOOT.sample);$("loader").hidden=true;$("openloader").setAttribute("aria-expanded","false")});
+
+/* Light and dark. Light unless the viewer picks dark; the choice is remembered in this browser. */
+const root=document.documentElement;
+function setMode(m){root.dataset.mode=m;document.querySelectorAll("#modesw button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)))}
+let mode="light";try{if(localStorage.getItem("mcfb-morning-mode")==="dark")mode="dark"}catch(e){}
+setMode(mode);
+$("modesw").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;setMode(b.dataset.mode);try{localStorage.setItem("mcfb-morning-mode",b.dataset.mode)}catch(err){}});
+
+start(BOOT.files,BOOT.today,BOOT.sample);
+})();
+</script>
+</body>
+</html>

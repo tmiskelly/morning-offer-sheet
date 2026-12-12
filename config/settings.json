@@ -1,0 +1,21 @@
+{
+  "horizon_days": 5,
+  "move_today_max_days": 2,
+  "depot_zip": "77385",
+  "reply_by": "10:00 AM",
+  "same_day_earliest_start": "12:00",
+  "max_partners_per_pallet": 4,
+  "min_offer_lbs": 60,
+  "mobile_market_extra_pallets": 4,
+  "lbs_per_household": {
+    "Bakery": 5,
+    "Produce": 12,
+    "Dairy": 9,
+    "Deli / prepared": 4,
+    "Dry grocery": 10,
+    "Frozen prepared": 5,
+    "Meat / protein": 6,
+    "Beverages": 6
+  },
+  "_note": "lbs_per_household is our assumption for how much of one category a household can use. MCFB staff should set these."
+}
